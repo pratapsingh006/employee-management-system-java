@@ -52,7 +52,7 @@ class Main{
                     int id = readInt(sc);
                     sc.nextLine();
 
-                    // CHANGE 1: ID already hai to yahin ruk jao
+                    
                     if (dao.getEmployeeById(id) != null) {
                         System.out.println("Employee with id " + id + " already exists!");
                         break;
@@ -100,7 +100,7 @@ class Main{
 
                     Employee employee = new Employee(id,name,email,department,salary);
 
-                    // CHANGE 2: add ka result check karo
+                    
                     if (dao.addEmployee(employee)) {
                         System.out.println("Employee added successfully!");
                     } else {
