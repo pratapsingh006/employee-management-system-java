@@ -29,7 +29,7 @@ class Main{
 
         Scanner sc = new Scanner(System.in);
 
-        ArrayList<Employee> employees = new ArrayList<>();
+        EmployeeDAO dao = new EmployeeDAO();
 
         while(true){
             System.out.println("\n===== EMPLOYEE MANAGEMENT SYSTEM =====");
@@ -82,8 +82,7 @@ class Main{
                         System.out.print("Enter your Department: ");
                         department = sc.nextLine().trim();
 
-                        if (!department.isEmpty()
-                                && department.matches("[a-zA-Z ]+")) {
+                        if (!department.isEmpty() && department.matches("[a-zA-Z ]+")) {
                             break;
                         }
 
@@ -95,18 +94,18 @@ class Main{
 
                     Employee employee = new Employee(id,name,email,department,salary);
 
-                    employees.add(employee);
+                    dao.addEmployee(employee);
                     System.out.println("Employee added succesfully! ");
                     break;
 
                 case 2:
-                    if(employees.isEmpty()){
+                    if(dao.getAllEmployees().isEmpty()){
                         System.out.println("no employees found. ");
                     }
                     else{
                         System.out.println("\n----- Employee List -----");
 
-                        for(Employee emp : employees){
+                        for(Employee emp : dao.getAllEmployees()){
                             System.out.println("Id: "+emp.getId());
                             System.out.println("Name: "+emp.getName());
                             System.out.println("Mail: "+emp.getEmail());
@@ -120,23 +119,19 @@ class Main{
                 case 3:
                     System.out.println("Enter Employee Id to search: ");
                     int searchid = readInt(sc);
+                    sc.nextLine();
 
-                    boolean found = false;
+                    Employee emp = dao.getEmployeeById(searchid);
 
-                    for(Employee emp:employees){
-                        if(emp.getId()==searchid){
-                            System.out.println("\nEmployee Found.");
-                            System.out.println("ID: " + emp.getId());
-                            System.out.println("Name: " + emp.getName());
-                            System.out.println("Email: " + emp.getEmail());
-                            System.out.println("Department: " + emp.getDepartment());
-                            System.out.println("Salary: " + emp.getSalary());
-
-                            found = true;
-                            break;
-                        }
+                    if(emp != null){
+                        System.out.println("\nEmployee Found.");
+                        System.out.println("ID: " + emp.getId());
+                        System.out.println("Name: " + emp.getName());
+                        System.out.println("Email: " + emp.getEmail());
+                        System.out.println("Department: " + emp.getDepartment());
+                        System.out.println("Salary: " + emp.getSalary());
                     }
-                    if(!found){
+                    else{
                         System.out.println("Employee not found!");
                     }
                     break;
@@ -146,135 +141,114 @@ class Main{
                     int updateid = readInt(sc);
                     sc.nextLine();
 
-                    boolean found1 = false;
-
-                    for(Employee emp : employees) {
-                        if (emp.getId() == updateid) {
-
-                            String newName;
-                            while (true) {
-                                System.out.print("Enter new name: ");
-                                newName = sc.nextLine().trim();
-
-                                if (!newName.isEmpty() && newName.matches("[a-zA-Z ]+")) {
-                                    break;
-                                }
-
-                                System.out.println( "Invalid name! Use letters and spaces only." );
-                            }
-
-                            String newEmail;
-                            while(true){
-                                System.out.println("Enter new Email: ");
-                                newEmail = sc.nextLine().trim();
-
-                                if(newEmail.matches( "^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")){
-                                    break;
-                                }
-
-                                System.out.println("Invalid Email ! Please Enter a valid Email");
-                            }
-
-                            String newDepartment;
-                            while(true){
-                                System.out.println("Enter new Department: ");
-                                newDepartment = sc.nextLine().trim();
-
-                                if(!newDepartment.isEmpty() && newDepartment.matches("[a-zA-Z]+")){
-                                    break;
-                                }
-
-                                System.out.println("Invalid department! Use letters and spaces only.");
-                            }
-
-                            System.out.println("Enter new Salary: ");
-                            Double newsalary = readDouble(sc);
-
-                            emp.setName(newName);
-                            emp.setEmail(newEmail);
-                            emp.setDepartment(newDepartment);
-                            emp.setSalary(newsalary);
-
-                            System.out.println("Employee update successfully!");
-
-                            found1 = true;
-                            break;
-                        }
+                    if(dao.getEmployeeById(updateid) == null){
+                        System.out.println("Employee not found!");
+                        break;
                     }
 
-                        if(!found1){
-                                System.out.println("Employee not found!");
-                            }
-                        break;
+                    String newName;
+                    while (true) {
+                        System.out.print("Enter new name: ");
+                        newName = sc.nextLine().trim();
+
+                        if (!newName.isEmpty() && newName.matches("[a-zA-Z ]+")) {
+                            break;
+                        }
+
+                        System.out.println("Invalid name! Use letters and spaces only.");
+                    }
+
+                    String newEmail;
+                    while(true){
+                        System.out.println("Enter new Email: ");
+                        newEmail = sc.nextLine().trim();
+
+                        if(newEmail.matches("^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")){
+                            break;
+                        }
+
+                        System.out.println("Invalid Email ! Please Enter a valid Email");
+                    }
+
+                    String newDepartment;
+                    while(true){
+                        System.out.println("Enter new Department: ");
+                        newDepartment = sc.nextLine().trim();
+
+                        if(!newDepartment.isEmpty() && newDepartment.matches("[a-zA-Z ]+")){
+                            break;
+                        }
+
+                        System.out.println("Invalid department! Use letters and spaces only.");
+                    }
+
+                    System.out.println("Enter new Salary: ");
+                    double newsalary = readDouble(sc);
+                    sc.nextLine();
+
+                    Employee updated = new Employee(updateid, newName, newEmail, newDepartment, newsalary);
+
+                    if(dao.updateEmployee(updateid, updated)){
+                        System.out.println("Employee updated successfully!");
+                    }
+                    else{
+                        System.out.println("Update failed!");
+                    }
+                    break;
 
                 case 5:
                     System.out.println("Enter Employee id to delete: ");
                     int deleteId = readInt(sc);
+                    sc.nextLine();
 
-                    boolean found2 = false;
-
-                    for(Employee emp : employees){
-                        if(emp.getId()==deleteId) {
-                            employees.remove(emp);
-
-                            found2 = true;
-                            System.out.println("Employee deleted successfully!");
-                            break;
-                        }
+                    if(dao.deleteEmployee(deleteId)){
+                        System.out.println("Employee deleted succesfully!");
                     }
-
-                    if(!found2){
-                        System.out.println("Employee not found !");
+                    else{
+                        System.out.println("Employee not found!");
                     }
                     break;
+
 
                 case 6:
                     System.out.println("Enter Department");
-                    String searchdepartment = sc.nextLine();
+                    String searchdepartment = sc.nextLine().trim();
 
-                    boolean found3 = false;
+                    ArrayList<Employee> deptList = dao.searchByDepartment(searchdepartment);
 
-                    for(Employee emp : employees){
-                        if(emp.getDepartment().equalsIgnoreCase(searchdepartment)){
-                            System.out.println("\nEmployee Found");
-                            System.out.println("ID: " + emp.getId());
-                            System.out.println("Name: " + emp.getName());
-                            System.out.println("Email: " + emp.getEmail());
-                            System.out.println("Department: " + emp.getDepartment());
-                            System.out.println("Salary: " + emp.getSalary());
-
-                            found3 = true;
-                        }
-                    }
-
-                    if(!found3){
+                    if(deptList.isEmpty()){
                         System.out.println("no employee found in this department !");
+                    }
+                    else{
+                        for(Employee e : deptList){
+                            System.out.println("\nEmployee Found");
+                            System.out.println("ID: " + e.getId());
+                            System.out.println("Name: " + e.getName());
+                            System.out.println("Email: " + e.getEmail());
+                            System.out.println("Department: " + e.getDepartment());
+                            System.out.println("Salary: " + e.getSalary());
+                        }
                     }
                     break;
 
-
                 case 7:
+                    ArrayList<Employee> sorted = dao.getEmployeesSortedBySalary();
 
-                    if (employees.isEmpty()) {
+                    if(sorted.isEmpty()){
                         System.out.println("No employees found!");
                         break;
                     }
 
-                    employees.sort((e1, e2) ->
-                            Double.compare(e2.getSalary(), e1.getSalary())
-                    );
-
                     System.out.println("Employees sorted by salary!");
 
-                    for (Employee emp : employees) {
+                    for(Employee e : sorted){
                         System.out.println(
-                                "ID: " + emp.getId()
-                                        + ", Name: " + emp.getName()
-                                        + ", Department: " + emp.getDepartment()
-                                        + ", Salary: " + emp.getSalary()
+                                          "ID: " + e.getId()
+                                        + ", Name: " + e.getName()
+                                        + ", Department: " + e.getDepartment()
+                                        + ", Salary: " + e.getSalary()
                         );
                     }
-
                     break;
 
                 case 8:
