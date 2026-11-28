@@ -27,7 +27,7 @@ A console-based Employee Management System built with **Java**, **JDBC** and **M
 | `Main.java` | Menu, user input, validation and output |
 | `Employee.java` | Model class holding employee data (id, name, email, department, salary) |
 | `EmployeeDAO.java` | All database operations (insert, select, update, delete) |
-| `DBConnection.java` | Creates the connection to the MySQL database |
+| `DBconnection.java` | Creates the connection to the MySQL database |
 
 ## Key Concepts Used
 
@@ -58,7 +58,7 @@ CREATE TABLE emp (
 
 1. Clone the repository.
 2. Open it in IntelliJ IDEA (Maven will download the MySQL connector).
-3. Open `DBConnection.java` and set your MySQL username and password.
+3. Open `DBconnection.java` and set your MySQL username and password.
 4. Run `Main.java`.
 
 ## Sample Menu
