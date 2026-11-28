@@ -77,6 +77,4 @@ CREATE TABLE emp (
 
 ## Future Improvements
 
-- Move database credentials to a config file or environment variables
-- Add a GUI or a REST API layer
-- Add unit tests
+- Learn Spring Boot and rebuild this project with it
